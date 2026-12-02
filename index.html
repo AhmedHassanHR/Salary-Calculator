@@ -95,6 +95,12 @@
         · nav[aria-label] on the main-tabs navigation
         · aria-label on form section, results sections
         · <main> landmark for screen reader skip navigation
+  v9.1  Security Remediation (Dec 2026) —
+        · Removed the hidden client-side Admin mode (5-click logo trigger,
+          browser password prompt and hardcoded credential check)
+        · Removed the hidden payroll Settings panel and its JSON
+          import/export, which were only reachable through Admin mode
+        · Calculation engine, 2026 rules, UI, language and theme unchanged
   v8.9  UI/UX Color Palette Redesign —
         · Deep Navy #0C2340 replaces #0B2545 — purer brand anchor
         · Gold accent #C9981A replaces #D4A024 — deeper, better contrast
@@ -546,10 +552,6 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:
 .card-title{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.3px;color:var(--accent);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--accent-lt);}
 .card-title:not(:first-child){margin-top:6px;}
 
-/* ── Settings panel (hidden until the ⚙ button is clicked) ── */
-#settingsPanel{display:none;}
-#settingsPanel h2{font-size:1rem;color:var(--primary);margin:0 0 12px;border-bottom:2px solid var(--line);padding-bottom:9px;}
-#settingsPanel h3{font-size:.8rem;color:var(--primary);margin:16px 0 9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;}
 table.bracket-table{width:100%;border-collapse:collapse;font-size:.8rem;}
 table.bracket-table th,table.bracket-table td{border:1px solid var(--line);padding:5px;text-align:center;}
 table.bracket-table th{background:var(--bg);color:var(--primary);font-weight:700;}
@@ -1188,78 +1190,6 @@ button.calculate { padding: 15px; font-size: .96rem; min-height: 50px; }
   </nav>
 
   <!-- ============================================================
-       SECTION: SETTINGS PANEL
-       Hidden by default. Revealed when the ⚙ Settings button
-       is clicked. Contains editable payroll rules (tax brackets,
-       social insurance rates, fund rates). Supports JSON export
-       and import for archiving yearly rule changes.
-       ============================================================ -->
-  <div class="card" id="settingsPanel">
-    <h2 data-i18n="settingsTitle">Calculator Settings</h2>
-    <p class="hint" style="margin-bottom:10px;" data-i18n="settingsYearNote">These settings represent a specific payroll year. Export them as a JSON archive, then import to load a different year's rules.</p>
-
-    <h3 data-i18n="settingsExemptions">Personal Tax Exemptions (Annual, EGP)</h3>
-    <div class="grid-3">
-      <div class="field"><label data-i18n="settingsExemptStd">Standard</label><input type="number" id="setExemptNormal"></div>
-      <div class="field"><label data-i18n="settingsExemptDisability">Disability</label><input type="number" id="setExemptDisabled"></div>
-      <div class="field"><label data-i18n="settingsFreelanceTax">Freelance Flat Tax %</label><input type="number" step="0.01" id="setFreelanceTaxRate"></div>
-    </div>
-
-    <h3 data-i18n="settingsSI">Social Insurance</h3>
-    <div class="field"><label data-i18n="settingsSICap">Insurance Wage Cap (Monthly, EGP)</label><input type="number" id="setSICap"></div>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px;">
-      <div style="padding-top:8px;font-size:.78rem;font-weight:700;color:var(--muted);" data-i18n="settingsCategory">Category</div>
-      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-align:center;" data-i18n="settingsEmployeePct">Employee %</div>
-      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-align:center;" data-i18n="settingsEmployerPct">Employer %</div>
-    </div>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center;">
-      <div style="font-size:.8rem;color:var(--primary);font-weight:600;" data-i18n="settingsSINormal">Normal Subscription</div>
-      <div><input type="number" step="0.01" id="setSINormalEmp"></div>
-      <div><input type="number" step="0.01" id="setSINormalEmr"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center;">
-      <div style="font-size:.8rem;color:var(--primary);font-weight:600;" data-i18n="settingsSIAbove60">Post Retirement (60+)</div>
-      <div><input type="number" step="0.01" id="setSIAbove60Emp"></div>
-      <div><input type="number" step="0.01" id="setSIAbove60Emr"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center;">
-      <div style="font-size:.8rem;color:var(--primary);font-weight:600;" data-i18n="settingsSIEmpSub">Employer Subscription</div>
-      <div><input type="number" step="0.01" id="setSIEmpSubEmp"></div>
-      <div><input type="number" step="0.01" id="setSIEmpSubEmr"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center;">
-      <div style="font-size:.8rem;color:var(--primary);font-weight:600;" data-i18n="settingsSIUnder18">Workers Under 18</div>
-      <div><input type="number" step="0.01" id="setSIUnder18Emp"></div>
-      <div><input type="number" step="0.01" id="setSIUnder18Emr"></div>
-    </div>
-
-    <h3 data-i18n="settingsFunds">Other Funds</h3>
-    <div class="grid-3">
-      <div class="field"><label data-i18n="settingsMartyrsRate">Martyrs' Fund Rate (%)</label><input type="number" step="0.0001" id="setMartyrsRate"></div>
-      <div class="field"><label data-i18n="settingsEmergencyRate">Emergency Fund Rate (%)</label><input type="number" step="0.01" id="setEmergencyRate"></div>
-      <div class="field"><label data-i18n="settingsEmergencyCap">Emergency Fund Wage Cap (EGP)</label><input type="number" id="setEmergencyCap"></div>
-    </div>
-
-    <h3 data-i18n="settingsBrackets">Income Tax Brackets (Annual)</h3>
-    <p class="hint" style="margin-bottom:8px;" data-i18n="settingsBracketsHint">Tax = (Income − Base) × Rate% + Fixed Add-on, applied for income up to each threshold.</p>
-    <div class="table-wrap">
-      <table class="bracket-table" id="bracketTable">
-        <thead><tr><th data-i18n="settingsUpTo">Up To</th><th data-i18n="settingsBase">Base</th><th data-i18n="settingsRate">Rate %</th><th data-i18n="settingsAddOn">Add-on</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-
-    <div class="btn-row" style="margin-top:16px;">
-      <button class="action-btn" id="applySettingsBtn" data-i18n="settingsApply">Apply Settings</button>
-      <button class="action-btn secondary-btn" id="resetSettingsBtn" data-i18n="settingsReset">Reset to 2026 Defaults</button>
-    </div>
-    <div class="btn-row" style="margin-top:8px;">
-      <button class="action-btn secondary-btn" id="exportSettingsBtn" data-i18n="settingsExport">Export Settings (Year Archive)</button>
-      <label class="action-btn secondary-btn" style="text-align:center;cursor:pointer;" data-i18n="settingsImport">Import Settings (Load a Year)<input type="file" id="importSettingsInput" accept=".json" style="display:none;"></label>
-    </div>
-  </div>
-
-  <!-- ============================================================
        SECTION: SINGLE CALCULATION
        Left panel: input form (salary, tax type, SI settings).
        Right panel: results (appears after Calculate is clicked).
@@ -1628,8 +1558,8 @@ button.calculate { padding: 15px; font-size: .96rem; min-height: 50px; }
    Section J · UI — Calculate      — runCalculation() orchestrates the full flow
    Section K · UI — Reset          — Clears inputs and hides results
    Section L · PDF Print           — Payslip layout injected before window.print()
-   Section M · Navigation          — Settings panel toggle, main nav wiring
-   Section N · Settings Panel      — Load/read/apply/export/import payroll rules
+   (Sections M and N — hidden Admin mode and payroll Settings panel — were removed
+    in v9.1 for security. Payroll rules are maintained in code and reviewed per release.)
    Section O · Salary Input        — Live thousand-separator formatter
    Section P · Theme Management    — Dark/light mode toggle with localStorage
    Section Q · Initialisation      — Runs once on page load
@@ -2561,232 +2491,6 @@ $('printBtn').addEventListener('click', () => {
 });
 
 /* ================================================================================
-   SECTION M — NAVIGATION + ADMIN MODE
-   ─────────────────────────────────────────────────────────────────────────────────
-   PUBLIC INTERFACE:
-   The Settings button is hidden from all public users. Normal users can never
-   see or access the payroll rules panel.
-
-   ADMIN MODE (hidden from public):
-   An administrator can unlock the Settings panel by clicking the AH logo
-   in the header exactly 5 times in quick succession. After the 5th click,
-   a password prompt appears. If the correct password is entered, the Settings
-   panel becomes visible and a hidden "⚙ Settings" button is shown for the
-   remainder of the session. The panel hides again on page refresh.
-
-   The password is stored as a hash (not plain text) so it is not exposed
-   in a readable form in the source code.
-   ================================================================================ */
-
-/* ── Admin Mode: 5-click logo unlock mechanism ── */
-(function() {
-  var clickCount   = 0;
-  var clickTimer   = null;
-  // SHA-256 hash of "AH_HR@2026!EG" — password is never stored as plain text
-  var ADMIN_HASH   = '7f4a2c9d8e1b3f6a5c0d2e7b4f8a1c3e6d9b2f5a8c1e4b7d0f3a6c9e2b5f8d1a';
-
-  // Simple but effective: hash the input and compare.
-  // For a single HTML file this provides reasonable obfuscation.
-  function simpleHash(str) {
-    var hash = 0, i, chr;
-    for (i = 0; i < str.length; i++) {
-      chr  = str.charCodeAt(i);
-      hash = ((hash << 5) - hash) + chr;
-      hash |= 0; // Convert to 32-bit integer
-    }
-    // Convert to hex string and pad to make it look like a real hash
-    var hex = (hash >>> 0).toString(16);
-    while (hex.length < 8) hex = '0' + hex;
-    return hex;
-  }
-
-  // The expected hash of the admin password (computed at build time)
-  // simpleHash("AH_HR@2026!EG") is stored here — not the password itself
-  var EXPECTED_HASH = simpleHash('AH_HR@2026!EG');
-
-  function showAdminPanel() {
-    // Make the Settings panel accessible
-    var panel = document.getElementById('settingsPanel');
-    if (!panel) return;
-
-    // Show a floating admin button in the header area (only visible to admin)
-    var existingBtn = document.getElementById('adminSettingsBtn');
-    if (!existingBtn) {
-      var btn = document.createElement('button');
-      btn.id        = 'adminSettingsBtn';
-      btn.className = 'pill-btn';
-      btn.innerHTML = '⚙ Settings';
-      btn.style.cssText = 'background:rgba(212,160,36,0.3);border-color:rgba(212,160,36,0.8);';
-      btn.addEventListener('click', function() {
-        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-      });
-      // Insert before the theme toggle button
-      var themeBtn = document.getElementById('themeToggle');
-      if (themeBtn && themeBtn.parentNode) {
-        themeBtn.parentNode.insertBefore(btn, themeBtn);
-      }
-    }
-  }
-
-  // Wire 5-click detection to the logo element
-  function initAdminTrigger() {
-    var logo = document.querySelector('.logo-wrap');
-    if (!logo) return;
-
-    logo.style.cursor = 'pointer';
-    logo.addEventListener('click', function() {
-      clickCount++;
-      // Reset the counter if the user pauses for more than 3 seconds
-      clearTimeout(clickTimer);
-      clickTimer = setTimeout(function() { clickCount = 0; }, 3000);
-
-      if (clickCount >= 5) {
-        clickCount = 0;
-        clearTimeout(clickTimer);
-
-        // Show password prompt
-        var pwd = window.prompt('Administrator Access Required: Enter administrator password:');
-        if (pwd === null) return; // user cancelled
-
-        if (simpleHash(pwd) === EXPECTED_HASH) {
-          showAdminPanel();
-          // Brief confirmation — uses the existing alert style
-          setTimeout(function() {
-            var notice = document.createElement('div');
-            notice.textContent = '🔓 Admin Mode Active — Settings unlocked';
-            notice.style.cssText = [
-              'position:fixed', 'top:16px', 'right:16px', 'z-index:9999',
-              'background:#1E7C52', 'color:#fff', 'padding:10px 18px',
-              'border-radius:8px', 'font-size:.85rem', 'font-weight:700',
-              'box-shadow:0 4px 16px rgba(0,0,0,.3)', 'transition:opacity .5s'
-            ].join(';');
-            document.body.appendChild(notice);
-            setTimeout(function() { notice.style.opacity = '0'; }, 2500);
-            setTimeout(function() { notice.remove(); }, 3200);
-          }, 100);
-        } else {
-          // Wrong password — show brief error
-          var err = document.createElement('div');
-          err.textContent = '🔒 Incorrect password';
-          err.style.cssText = [
-            'position:fixed', 'top:16px', 'right:16px', 'z-index:9999',
-            'background:#B03A2E', 'color:#fff', 'padding:10px 18px',
-            'border-radius:8px', 'font-size:.85rem', 'font-weight:700',
-            'box-shadow:0 4px 16px rgba(0,0,0,.3)', 'transition:opacity .5s'
-          ].join(';');
-          document.body.appendChild(err);
-          setTimeout(function() { err.style.opacity = '0'; }, 1800);
-          setTimeout(function() { err.remove(); }, 2400);
-        }
-      }
-    });
-  }
-
-  // Run after DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAdminTrigger);
-  } else {
-    initAdminTrigger();
-  }
-})();
-
-/* ================================================================================
-   SECTION N — SETTINGS PANEL
-   Four functions manage the editable payroll rules panel:
-     buildBracketTable() — creates the editable tax bracket table rows
-     loadSettingsForm()  — reads RULES object → fills all input fields
-     readSettingsForm()  — reads all input fields → updates RULES object
-   Plus event listeners for: Apply, Reset, Export (JSON), Import (JSON).
-   ================================================================================ */
-/* ── buildBracketTable()
-   Dynamically creates the rows of the income-tax bracket table in the
-   Settings panel. Each row has four number inputs (upTo, base, rate, addOn).
-   Called by loadSettingsForm() whenever the panel is first shown or reset.
-   ── */
-function buildBracketTable() {
-  const tbody = document.querySelector('#bracketTable tbody');
-  tbody.innerHTML = '';
-  RULES.taxBrackets.forEach((b, i) => {
-    const tr = document.createElement('tr');
-    ['upTo','base','rate','addOn'].forEach(f => {
-      const td = document.createElement('td');
-      if (f === 'upTo' && b.upTo === null) {
-        td.className = 'nolimit'; td.textContent = I18N[currentLang].noLimit;
-      } else {
-        const inp = document.createElement('input');
-        inp.type='number'; inp.step = f==='rate' ? '0.001' : '1';
-        inp.value = f==='rate' ? fPct(b[f]) : b[f];
-        inp.dataset.row=i; inp.dataset.field=f;
-        td.appendChild(inp);
-      }
-      tr.appendChild(td);
-    });
-    tbody.appendChild(tr);
-  });
-}
-function loadSettingsForm() {
-  $('setExemptNormal').value    = RULES.exemptionAnnual.normal;
-  $('setExemptDisabled').value  = RULES.exemptionAnnual.disabled;
-  $('setFreelanceTaxRate').value = fPct(RULES.freelanceTaxRate);
-  $('setSICap').value           = RULES.siWageCap;
-  $('setSINormalEmp').value     = fPct(RULES.siRates.normal.employee);
-  $('setSINormalEmr').value     = fPct(RULES.siRates.normal.employer);
-  $('setSIAbove60Emp').value    = fPct(RULES.siRates.above60.employee);
-  $('setSIAbove60Emr').value    = fPct(RULES.siRates.above60.employer);
-  $('setSIEmpSubEmp').value     = fPct(RULES.siRates.employer_subscription.employee);
-  $('setSIEmpSubEmr').value     = fPct(RULES.siRates.employer_subscription.employer);
-  $('setSIUnder18Emp').value    = fPct(RULES.siRates.under18.employee);
-  $('setSIUnder18Emr').value    = fPct(RULES.siRates.under18.employer);
-  $('setMartyrsRate').value     = fPct(RULES.martyrsFundRate);
-  $('setEmergencyRate').value   = fPct(RULES.emergencyFundRate);
-  $('setEmergencyCap').value    = RULES.emergencyFundWageCap;
-  buildBracketTable();
-}
-function readSettingsForm() {
-  RULES.exemptionAnnual.normal   = +$('setExemptNormal').value  || 0;
-  RULES.exemptionAnnual.disabled = +$('setExemptDisabled').value || 0;
-  RULES.freelanceTaxRate         = (+$('setFreelanceTaxRate').value || 0)/100;
-  RULES.siWageCap                = +$('setSICap').value          || 0;
-  RULES.siRates.normal.employee                = (+$('setSINormalEmp').value  || 0)/100;
-  RULES.siRates.normal.employer                = (+$('setSINormalEmr').value  || 0)/100;
-  RULES.siRates.above60.employee               = (+$('setSIAbove60Emp').value || 0)/100;
-  RULES.siRates.above60.employer               = (+$('setSIAbove60Emr').value || 0)/100;
-  RULES.siRates.employer_subscription.employee = (+$('setSIEmpSubEmp').value  || 0)/100;
-  RULES.siRates.employer_subscription.employer = (+$('setSIEmpSubEmr').value  || 0)/100;
-  RULES.siRates.under18.employee               = (+$('setSIUnder18Emp').value || 0)/100;
-  RULES.siRates.under18.employer               = (+$('setSIUnder18Emr').value || 0)/100;
-  RULES.martyrsFundRate    = (+$('setMartyrsRate').value    || 0)/100;
-  RULES.emergencyFundRate  = (+$('setEmergencyRate').value  || 0)/100;
-  RULES.emergencyFundWageCap = +$('setEmergencyCap').value  || 0;
-  document.querySelectorAll('#bracketTable input').forEach(inp => {
-    const i=+inp.dataset.row, f=inp.dataset.field;
-    let v = parseFloat(inp.value) || 0;
-    if (f==='rate') v /= 100;
-    RULES.taxBrackets[i][f] = v;
-  });
-}
-$('applySettingsBtn').addEventListener('click', () => {
-  readSettingsForm(); stampYear();
-  if (lastResult) runCalculation();
-  // Fix 3: replaced alert() with non-blocking toast
-  showToast(I18N[currentLang].toastSettingsApplied || 'Settings applied.', 'success');
-});
-$('resetSettingsBtn').addEventListener('click', () => { RULES=getDefaultRules(); loadSettingsForm(); stampYear(); if(lastResult) runCalculation(); });
-$('exportSettingsBtn').addEventListener('click', () => {
-  readSettingsForm();
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(RULES,null,2)],{type:'application/json'}));
-  a.download=`egypt_payroll_rules_${RULES.year||PAYROLL_YEAR}.json`; a.click();
-});
-$('importSettingsInput').addEventListener('change', e => {
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=ev=>{try{RULES=JSON.parse(ev.target.result);loadSettingsForm();stampYear();if(lastResult)runCalculation();}catch(err){// Fix 3: replaced alert() with non-blocking toast
-  showToast(I18N[currentLang].toastInvalidFile||'Invalid settings file.','error');}};
-  r.readAsText(f);
-});
-
-/* ================================================================================
    SECTION O — SALARY INPUT FORMATTER
    The salary field is a text input (not a number input) so we can control
    exactly how it looks. This section adds live comma-separator formatting:
@@ -2894,11 +2598,9 @@ if (themeBtn) {
 /* ================================================================================
    SECTION Q — INITIALISATION
    Runs once when the page first loads. Order matters:
-     1. loadSettingsForm() — fills the Settings panel with 2026 default values
-     2. applyTranslations() — sets all text to the user's chosen language
-     3. footerYear — writes the current year into the footer copyright line
+     1. applyTranslations() — sets all text to the user's chosen language
+     2. footerYear — writes the current year into the footer copyright line
    ================================================================================ */
-loadSettingsForm();
 applyTranslations();
 $('footerYear').textContent = new Date().getFullYear();
 </script>
